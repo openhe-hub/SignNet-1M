@@ -8,6 +8,7 @@ Everything you need to download, read and filter the released data. For the pipe
 - [Release roadmap](#release-roadmap)
 - [Google Drive layout](#google-drive-layout)
 - [How2Sign 10× subset](#how2sign-10-subset)
+- [Phoenix14T 10× subset](#phoenix14t-10-subset)
 - [Downloading and verifying](#downloading-and-verifying)
 - [Reading clips without extracting](#reading-clips-without-extracting)
 - [`params/` reference](#params-reference)
@@ -43,7 +44,8 @@ Per-corpus source statistics and current release status are in the
 |---|---|---|
 | 2026.06 | Demo samples (viewpoint + identity-swap) and this reference code | Done |
 | 2026.08 | How2Sign 10× viewpoint subset — 350,530 clips | Done |
-| 2026.09 | Phoenix14T (DGS) and CSL-Daily subsets, packaged per level like How2Sign | Planned |
+| 2026.11 | Phoenix14T (DGS) 10× viewpoint subset — 82,570 clips | Done |
+| 2026.09 | CSL-Daily subset, packaged per level like How2Sign | Planned |
 | 2026.10 | Full dataset plus generation, translation and evaluation code | Planned |
 
 ## Google Drive layout
@@ -57,9 +59,15 @@ sign-1m-data/
 │   ├── viewpoint-aug/          # how2sign · phoenix · csl-daily
 │   └── identity-swap-aug/      # how2sign · phoenix · csl-daily
 └── released/
-    └── h2s/                    # 1KkESAcJLqdPNNe8msInT8rDxEKIOZIHu
+    ├── h2s/                    # 1KkESAcJLqdPNNe8msInT8rDxEKIOZIHu
+    │   ├── level01.zip … level10.zip
+    │   ├── params.tar.gz
+    │   ├── SHA256SUMS
+    │   └── README.md
+    └── phoenix14t/             # 1BrZaPMydda2eUMV6df696pzFFwdPPXPV
         ├── level01.zip … level10.zip
         ├── params.tar.gz
+        ├── meta.tar.gz
         ├── SHA256SUMS
         └── README.md
 ```
@@ -89,6 +97,58 @@ Path inside every zip, where `<stem>` is the How2Sign clip id (e.g. `1l6MC-9BQa0
 ```text
 level{01..10}/<stem>/render_fixed_viewpoint/<stem>/<stem>_fixed_viewpoint_video.mp4
 ```
+
+## Phoenix14T 10× subset
+
+Published 2026-11-24. Folder:
+[`1BrZaPMydda2eUMV6df696pzFFwdPPXPV`](https://drive.google.com/drive/folders/1BrZaPMydda2eUMV6df696pzFFwdPPXPV)
+
+| | |
+|---|---|
+| Clips | **82,570** mp4 = 8,257 source clips × 10 levels |
+| Splits | all three official splits in full — train 7,096 · dev 519 · test 642 |
+| Resolution | 512×512, H.264 (sources are 210×260) |
+| Frame rate | 25 fps |
+| Frame count | preserved exactly per clip — 16 to 475 frames, median 110 |
+| Size | 26.5 GiB across ten zips, 2.5–2.9 GiB each |
+| Avatars | the same ten as How2Sign |
+
+Same renderer, zip format, path template and difficulty envelope as the How2Sign subset; `<stem>`
+is the PHOENIX-2014-T clip id (e.g. `01April_2010_Thursday_heute-6694`). **The sections below
+describe How2Sign unless they say otherwise.** What differs for Phoenix14T:
+
+- **Every clip is rendered once with each of the ten avatars**, one per level. Which avatar gets
+  which level is derived from the clip name, so a level is still not tied to one avatar: each
+  avatar appears 785–891 times per level.
+- **Nothing is missing.** All 8,257 clips were extracted and rendered on all ten levels; `params`
+  has 82,570 rows, all `status: success`.
+- **`meta.tar.gz`** ships next to `params.tar.gz`: `split_manifest.tsv` (stem, split), per-clip
+  hand scores (`hand_quality.tsv`, `hand_consistency.tsv`), the face-repair list
+  (`face_fix_clips.tsv`), `edge_hit.tsv` and the acceptance reports.
+- **Face repair.** When the signer's hand passes in front of the face, the face tracker fails on
+  that frame and the avatar's face is distorted. 1,743 such frames in 878 clips (10.6%) were found
+  by a screen on the tracked expression parameters, their face parameters were interpolated from
+  the neighbouring good frames, and those clips were rendered again on all ten levels. These rows
+  carry `face_fix: true` in `params`. On the repaired frames the face is interpolated, not
+  observed — do not read mouth shape from them.
+- **Handshape is the main limitation, and was not repaired.** The source is 210×260 broadcast
+  footage with heavy motion blur. In 30.0% of hand-frames the hand detector did not see the hand,
+  and the hand pose there is filled in from nearby frames or a default. In a further 3.3% the hand
+  was seen but the tracked fingers contradict the 2D keypoints (extended fingers rendered as a
+  fist, or the reverse). The 3.3% is a lower bound, and none of these numbers was validated
+  against human labels. `hand_quality.tsv` has `unseen_frac` and `suspect_frac` per clip;
+  `suspect_frac <= 0.05` keeps 6,461 clips. These defects come from tracking, so a clip that has
+  one has it on all ten levels.
+- **A hand lags, is lost, or an idle hand is shown** in a minority of clips: 7,761 clips (94.0%)
+  are free of both, per `hand_consistency.tsv`.
+- **`edge_hit_frames`**: 2,419 mp4 in 2,161 clips, 89% of them on two avatars
+  (`p06_middleeastern_male_young`, `p03_black_male_middle`).
+- **Picture quality was reviewed by sampling**: about 35 clips side by side with the source, plus
+  50 head crops of flagged face frames and 11 repaired clips. The hand and face screens ran on all
+  8,257 clips.
+
+The `README.md` inside the Drive folder is the full reference for this subset — field list,
+per-level camera statistics, every defect with its per-clip score, and what was verified.
 
 ## Downloading and verifying
 
@@ -362,6 +422,8 @@ Uni-Sign (`li2025unisign`).
 
 ## Changelog
 
+- **2026-11-24** — Phoenix14T 10× viewpoint subset: 82,570 clips, ten level zips, `params.tar.gz`,
+  `meta.tar.gz`, `SHA256SUMS`. 878 clips re-rendered with the face repaired before release.
 - **2026-08-24** — How2Sign 10× viewpoint subset: 350,530 clips, ten level zips, `params.tar.gz`,
   `SHA256SUMS`.
 - **2026-06** — Demo samples for How2Sign, Phoenix14T and CSL-Daily (viewpoint and identity-swap).

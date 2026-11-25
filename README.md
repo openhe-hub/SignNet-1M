@@ -40,8 +40,9 @@ measures how far models fall under each shift and how much of the gap augmented 
 schedules, render orchestration, deterministic post-rendering transforms, metadata and validation.
 It does not contain the videos.
 
-> **Available to download today:** the **How2Sign 10× viewpoint subset** — 350,530 clips, 134 GiB,
-> ten difficulty levels with per-clip render parameters and checksums. See [Dataset](#dataset).
+> **Available to download today:** the **How2Sign 10× viewpoint subset** — 350,530 clips, 134 GiB —
+> and the **Phoenix14T 10× viewpoint subset** — 82,570 clips, 26.5 GiB. Ten difficulty levels each,
+> with per-clip render parameters and checksums. See [Dataset](#dataset).
 
 <details>
 <summary><b>Abstract</b></summary>
@@ -66,13 +67,16 @@ benchmark resources are available at https://signnet.chatsign.ai/.
 
 ## News
 
+- **2026-11-24** — Phoenix14T (DGS) 10× viewpoint subset released: 82,570 clips across ten
+  difficulty levels, all three official splits, with per-clip render parameters, per-clip quality
+  scores and SHA-256 checksums.
 - **2026-08-24** — How2Sign 10× viewpoint subset released: 350,530 clips across ten difficulty
   levels, with per-clip render parameters and SHA-256 checksums.
 - **2026-06** — Demo samples (viewpoint and identity-swap renders for How2Sign, Phoenix14T,
   CSL-Daily) on Google Drive, and this reference code released.
 - **2026-06** — SignNet-1M accepted to **ECCV 2026**.
-- **Next:** Phoenix14T (DGS) and CSL-Daily subsets (2026.09) → full release with generation,
-  translation and evaluation code (2026.10).
+- **Next:** CSL-Daily subset (2026.09) → full release with generation, translation and evaluation
+  code (2026.10).
 
 ## Dataset
 
@@ -82,13 +86,13 @@ authoritative map from the paper's corpora to what you can actually download.
 | Source corpus | Lang | Source clips | Hours | Signers | Augmented clips released | Status | Download |
 |---|---|---|---|---|---|---|---|
 | [How2Sign](https://how2sign.github.io/) | ASL | 35.00K | 80 | 11 | **350,530** (35,053 × 10 levels) | **Released** 2026-08-24 | [Drive · 134 GiB](https://drive.google.com/drive/folders/1KkESAcJLqdPNNe8msInT8rDxEKIOZIHu) |
-| [Phoenix14T](https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/) | DGS | 8.26K | 11 | 9 | — | Planned 2026.09 | [demo samples](https://drive.google.com/drive/folders/1Wc43peMNvbkyQ_VGgqi9vdYjA_0Fc3HX) |
+| [Phoenix14T](https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/) | DGS | 8.26K | 11 | 9 | **82,570** (8,257 × 10 levels) | **Released** 2026-11-24 | [Drive · 26.5 GiB](https://drive.google.com/drive/folders/1BrZaPMydda2eUMV6df696pzFFwdPPXPV) |
 | [CSL-Daily](https://ustc-slr.github.io/datasets/2021_csl_daily/) | CSL | 20.65K | 23 | ~10 | — | Planned 2026.09 | [demo samples](https://drive.google.com/drive/folders/1Wc43peMNvbkyQ_VGgqi9vdYjA_0Fc3HX) |
 | [OpenASL](https://github.com/chevalierNoir/OpenASL) | ASL | 98.42K | 288 | ~220 | — | Planned 2026.10 | — |
 | [YouTube-ASL](https://github.com/google-research/google-research/tree/master/youtube_asl) | ASL | 610.19K | 984 | ~2.5K | — | Planned 2026.10 | — |
 | [CSL-News](https://huggingface.co/datasets/ZechengLi19/CSL-News) | CSL | 751.32K | 1,985 | ~20 | — | Planned 2026.10 | — |
 | ASL50K | ASL | — | — | — | — | Not redistributable | — |
-| **SignNet-1M (total)** | ASL/CSL/DGS | — | **2,058** | **~10K** | **~1M** planned | How2Sign live | [Drive root](https://drive.google.com/drive/folders/1Wc43peMNvbkyQ_VGgqi9vdYjA_0Fc3HX) |
+| **SignNet-1M (total)** | ASL/CSL/DGS | — | **2,058** | **~10K** | **~1M** planned | How2Sign, Phoenix14T live | [Drive root](https://drive.google.com/drive/folders/1Wc43peMNvbkyQ_VGgqi9vdYjA_0Fc3HX) |
 
 The corpus rows are the **source candidate pool**, and SignNet-1M is a curated subsample of it —
 that is why the rows sum past SignNet-1M's own totals. ASL50K is the seventh corpus counted in the
@@ -108,9 +112,15 @@ sign-1m-data/                    # Drive root
 │   ├── viewpoint-aug/           # how2sign · phoenix · csl-daily
 │   └── identity-swap-aug/       # how2sign · phoenix · csl-daily
 └── released/
-    └── h2s/                     # How2Sign 10x viewpoint augmentation
-        ├── level01.zip … level10.zip    # 134 GiB total, 13–15 GiB each
-        ├── params.tar.gz                # 26 MB, per-clip render parameters
+    ├── h2s/                     # How2Sign 10x viewpoint augmentation
+    │   ├── level01.zip … level10.zip    # 134 GiB total, 13–15 GiB each
+    │   ├── params.tar.gz                # 26 MB, per-clip render parameters
+    │   ├── SHA256SUMS
+    │   └── README.md
+    └── phoenix14t/              # Phoenix14T 10x viewpoint augmentation
+        ├── level01.zip … level10.zip    # 26.5 GiB total, 2.5–2.9 GiB each
+        ├── params.tar.gz                # 5 MB, per-clip render parameters
+        ├── meta.tar.gz                  # 0.6 MB, split manifest and per-clip quality scores
         ├── SHA256SUMS
         └── README.md
 ```
@@ -147,6 +157,15 @@ class H2SLevel(torch.utils.data.Dataset):
         name = f"{self.level}/{stem}/render_fixed_viewpoint/{stem}/{stem}_fixed_viewpoint_video.mp4"
         return self._zf.read(name)                # raw mp4 bytes, decode as you like
 ```
+
+**Phoenix14T** uses the same layout, path template and uncompressed zips, with `<stem>` the
+PHOENIX-2014-T clip id: 82,570 mp4 = all 8,257 clips of the official train / dev / test splits
+(7,096 / 519 / 642) × 10 levels, 512×512 H.264 at 25 fps, source frame counts kept exactly. Every
+clip is rendered once with each of the ten avatars. `meta.tar.gz` adds the split manifest and
+per-clip quality scores. 878 clips had frames with a distorted avatar face and were rendered again
+with the face repaired (`face_fix` in `params`). **Hand tracking on this low-resolution source has
+known errors that were not repaired** — see [Known issues](#known-issues) and read the `README.md`
+in the Drive folder before training on it.
 
 Full field reference, the per-level difficulty ladder, filtering recipes and every known caveat live
 in **[docs/DATASET.md](docs/DATASET.md)**.
@@ -301,7 +320,13 @@ the source corpora, the tracking stage and the downstream model training code (p
   the frame border; filter from `params/` if it matters to you.
 - **Very short clips are not filtered** — How2Sign sentence segmentation produces clips as short as
   5 frames; filter on `n_frames`.
-- **Picture quality was reviewed on a sample**, not exhaustively (29 clips of 350,530).
+- **Phoenix14T handshapes are the weak point of that subset** — the source is 210×260 broadcast
+  footage with heavy motion blur. In 30.0% of hand-frames the hand detector did not see the hand
+  and the pose is filled in, not observed; in a further 3.3% the tracked fingers contradict the
+  detected keypoints (a lower bound, not validated against human labels). Per-clip scores are in
+  `meta/hand_quality.tsv`; `suspect_frac <= 0.05` keeps 6,461 of 8,257 clips.
+- **Picture quality was reviewed on a sample**, not exhaustively (29 clips of 350,530 for How2Sign,
+  about 35 clips for Phoenix14T).
 - Post-rendering writes with the `mp4v` fourcc, so its outputs are not bit-comparable to the H.264
   release renders.
 
