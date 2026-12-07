@@ -75,8 +75,9 @@ benchmark resources are available at https://signnet.chatsign.ai/.
 - **2026-06** — Demo samples (viewpoint and identity-swap renders for How2Sign, Phoenix14T,
   CSL-Daily) on Google Drive, and this reference code released.
 - **2026-06** — SignNet-1M accepted to **ECCV 2026**.
-- **Next:** CSL-Daily subset (2026.09) → full release with generation, translation and evaluation
-  code (2026.10).
+- **Next:** CSL-Daily, OpenASL, YouTube-ASL and CSL-News, then the generation, translation and
+  evaluation code. These subsets are being regenerated with a second-version pipeline; each will be
+  announced here when it is released.
 
 ## Dataset
 
@@ -87,10 +88,10 @@ authoritative map from the paper's corpora to what you can actually download.
 |---|---|---|---|---|---|---|---|
 | [How2Sign](https://how2sign.github.io/) | ASL | 35.00K | 80 | 11 | **350,530** (35,053 × 10 levels) | **Released** 2026-08-24 | [Drive · 134 GiB](https://drive.google.com/drive/folders/1KkESAcJLqdPNNe8msInT8rDxEKIOZIHu) |
 | [Phoenix14T](https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/) | DGS | 8.26K | 11 | 9 | **82,570** (8,257 × 10 levels) | **Released** 2026-11-24 | [Drive · 26.5 GiB](https://drive.google.com/drive/folders/1BrZaPMydda2eUMV6df696pzFFwdPPXPV) |
-| [CSL-Daily](https://ustc-slr.github.io/datasets/2021_csl_daily/) | CSL | 20.65K | 23 | ~10 | — | Planned 2026.09 | [demo samples](https://drive.google.com/drive/folders/1Wc43peMNvbkyQ_VGgqi9vdYjA_0Fc3HX) |
-| [OpenASL](https://github.com/chevalierNoir/OpenASL) | ASL | 98.42K | 288 | ~220 | — | Planned 2026.10 | — |
-| [YouTube-ASL](https://github.com/google-research/google-research/tree/master/youtube_asl) | ASL | 610.19K | 984 | ~2.5K | — | Planned 2026.10 | — |
-| [CSL-News](https://huggingface.co/datasets/ZechengLi19/CSL-News) | CSL | 751.32K | 1,985 | ~20 | — | Planned 2026.10 | — |
+| [CSL-Daily](https://ustc-slr.github.io/datasets/2021_csl_daily/) | CSL | 20.65K | 23 | ~10 | — | In progress | [demo samples](https://drive.google.com/drive/folders/1Wc43peMNvbkyQ_VGgqi9vdYjA_0Fc3HX) |
+| [OpenASL](https://github.com/chevalierNoir/OpenASL) | ASL | 98.42K | 288 | ~220 | — | In progress | — |
+| [YouTube-ASL](https://github.com/google-research/google-research/tree/master/youtube_asl) | ASL | 610.19K | 984 | ~2.5K | — | In progress | — |
+| [CSL-News](https://huggingface.co/datasets/ZechengLi19/CSL-News) | CSL | 751.32K | 1,985 | ~20 | — | In progress | — |
 | ASL50K | ASL | — | — | — | — | Not redistributable | — |
 | **SignNet-1M (total)** | ASL/CSL/DGS | — | **2,058** | **~10K** | **~1M** planned | How2Sign, Phoenix14T live | [Drive root](https://drive.google.com/drive/folders/1Wc43peMNvbkyQ_VGgqi9vdYjA_0Fc3HX) |
 
@@ -308,7 +309,7 @@ assets, background-editing models, and the source corpus videos — none are our
 Consequently this repo reproduces the **augmentation** of the paper given tracked clips and a
 compatible backend; it does not by itself reproduce the benchmark tables, which additionally require
 the source corpora, the tracking stage and the downstream model training code (planned for the
-2026.10 release). Generating the full ~1M-clip dataset cost roughly 12K GPU-hours.
+full release). Generating the full ~1M-clip dataset cost roughly 12K GPU-hours.
 
 ## Known issues
 

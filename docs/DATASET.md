@@ -45,8 +45,8 @@ Per-corpus source statistics and current release status are in the
 | 2026.06 | Demo samples (viewpoint + identity-swap) and this reference code | Done |
 | 2026.08 | How2Sign 10× viewpoint subset — 350,530 clips | Done |
 | 2026.11 | Phoenix14T (DGS) 10× viewpoint subset — 82,570 clips | Done |
-| 2026.09 | CSL-Daily subset, packaged per level like How2Sign | Planned |
-| 2026.10 | Full dataset plus generation, translation and evaluation code | Planned |
+| Next | CSL-Daily, OpenASL, YouTube-ASL and CSL-News subsets (second-version pipeline), packaged per level like How2Sign | In progress |
+| Later | Full dataset plus generation, translation and evaluation code | Planned |
 
 ## Google Drive layout
 
